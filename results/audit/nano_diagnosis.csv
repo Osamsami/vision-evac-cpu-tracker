@@ -1,0 +1,6 @@
+Configuration,Model,Input Size,Detector Conf,Total Frames,Frames with >=1 Det,Total Detections,Unique Tracks,Mean Detections/Frame,Max Detections/Frame,Conf Min,Conf Median,Conf Max,Detections Conf < 0.10,Detections 0.10 <= Conf < 0.25,Detections Conf >= 0.25 (new_track_thresh),Median Orig BBox Width (px),Median Orig BBox Height (px),Median Resized Width (px),Median Resized Height (px)
+nano-416,yolov8n.pt,416,0.08,60,36,61,0,1.02,4,0.0801,0.1089,0.2177,19,42,0,169.2,236.8,17.6,24.6
+nano-640,yolov8n.pt,640,0.08,60,48,99,3,1.65,8,0.0809,0.109,0.4639,39,52,8,147.7,223.7,23.6,35.8
+small-416,yolov8s.pt,416,0.08,60,54,100,3,1.67,4,0.0841,0.226,0.529,4,54,42,178.9,223.3,18.6,23.2
+small-640,yolov8s.pt,640,0.08,60,60,174,12,2.9,5,0.1003,0.2673,0.6545,0,85,89,142.7,239.2,22.8,38.3
+nano-416-conf0.05,yolov8n.pt,416,0.05,60,55,153,0,2.55,6,0.0503,0.0687,0.2177,111,42,0,171.5,255.9,17.8,26.6
