@@ -1,0 +1,5 @@
+Model,Resolution,Input Size,CPU FPS,Inference Time (ms),Total Detections,Unique Tracks,Avg Track Length (frames),Tracking Consistency (%)
+YOLOv8-nano,416x416,416,8.48,117.8,61,0,0.0,0.0
+YOLOv8-nano,640x640,640,6.79,147.2,99,3,4.7,7.8
+YOLOv8-small,416x416,416,10.72,93.2,100,3,27.3,45.6
+YOLOv8-small,640x640,640,5.77,173.3,174,12,14.5,24.2
