@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+.ipynb_checkpoints/
+*.pt
+*.part
+*.zip
+*.mp4
+Data/
+clips/*.mp4
+.env
+GEMINI.md
+AGENTS.md
+specs/
+CLAUDE.md
