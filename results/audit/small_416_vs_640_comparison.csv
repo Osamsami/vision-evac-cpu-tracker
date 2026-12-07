@@ -1,0 +1,21 @@
+Metric,YOLOv8-small @ 416,YOLOv8-small @ 640 (EXP-01)
+Model Architecture,YOLOv8-small,YOLOv8-small
+Input Resolution,416x416,640x640
+Execution Device,CPU,CPU
+CPU FPS,10.72,5.77
+Inference Time (ms),93.2,173.3
+Evaluation Frames,300 - 549 (250 frames),300 - 549 (250 frames)
+Total Predictions,503,990
+Unique Track IDs,20,43
+MOTA (%),-6.63,4.78
+MOTP (m),0.449,0.513
+IDF1 (%),5.26,28.94
+ID Switches,32,10
+False Positives,268,417
+Misses,2611,2342
+Mean GT Density (peds/m^2),2.07,2.05
+Mean Pred Density (peds/m^2),0.16,0.62
+Density MAE (peds/m^2),1.92,1.43
+Mean GT Flow Rate (peds/s),2.1,2.1
+Mean Pred Flow Rate (peds/s),4.2,1.3
+Flow Rate MAE (peds/s),4.5,0.8
