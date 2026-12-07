@@ -1,0 +1,2 @@
+Experiment_ID,Model,Input_Resolution,Device,CPU_FPS,Inference_Time_ms,MOTA_pct,MOTP_m,IDF1_pct,ID_Switches,False_Positives,Misses,Mean_Density_GT_peds_m2,Mean_Density_Pred_peds_m2,Density_MAE_peds_m2,Mean_Flow_GT_peds_s,Mean_Flow_Pred_peds_s,Flow_MAE_peds_s
+EXP-01-CPU-YOLOv8s-640,YOLOv8-small,640,CPU,5.77,173.3,4.78,0.513,28.94,10,417,2342,2.05,0.62,1.43,2.1,1.3,0.8
