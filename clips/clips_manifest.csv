@@ -1,0 +1,6 @@
+clip_id,video,start_frame,end_frame,n_frames,fps,phase,n_gt_ids,ped_in_approach_start,ped_in_corridor_start,crossings_x1m,approach_slope,mapping_status,note
+C01,4D010_w120_l200_h0.mp4,300,549,250,25.0,reference,116,110,6,21,-14.9,reference,"fixed, same window as EXP-01"
+C02,4D010_w120_l200_h0.mp4,50,299,250,25.0,queue_shrinking,136,136,0,22,-19.9,reference,window chosen from ground truth counts
+C03,4D020_w120_l200_h1.mp4,1175,1424,250,25.0,queue_tail,22,16,6,19,-13.0,visual_ok,window chosen from ground truth counts
+C04,4D020_w120_l200_h1.mp4,75,324,250,25.0,peak_flow,134,131,3,31,-23.5,visual_ok,window chosen from ground truth counts
+C05,4D030_w080_l200_h0.mp4,300,549,250,25.0,peak_flow,124,120,4,16,-12.0,visual_ok,window chosen from ground truth counts

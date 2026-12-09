@@ -1,0 +1,4 @@
+video,fps,frames,duration_s,width,height,trajectory_file,trajectory_found,gt_rows,gt_unique_ids,gt_frame_min,gt_frame_max,usable_end_frame,gt_x_p1,gt_x_p99,gt_y_p1,gt_y_p99
+4D010_w120_l200_h0.mp4,25.0,1889,75.56,4000,3000,4D010_w120_l200_h0.txt,True,123937,136,0,1819,1819,-6.39,1.57,-3.36,2.88
+4D020_w120_l200_h1.mp4,25.0,1502,60.08,4000,3000,4D020_w120_l200_h1.txt,True,96314,136,0,1434,1434,-5.85,1.64,-2.93,3.36
+4D030_w080_l200_h0.mp4,25.0,3115,124.6,4000,3000,4D030_w080_l200_h0.txt,True,201537,135,0,3037,3037,-6.69,1.34,-2.19,3.3
