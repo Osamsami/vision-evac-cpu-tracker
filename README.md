@@ -4,7 +4,9 @@ This project evaluates how far a CPU-only YOLOv8 and ByteTrack pipeline can go o
 
 ## Dashboard
 
-From the repository root, launch the Gradio dashboard with python src/dashboard.py.
+From the repository root, start the Gradio dashboard with `python src/dashboard.py`. It opens http://127.0.0.1:7860 in the browser. Use `--port` for another port and `--no-browser` to keep the browser closed.
+
+The page shows the reference run, the v2 metrics of every logged run and the agent-based model. All numbers are read from the files in `results/`, so a new run appears after a restart.
 
 ## Repository layout
 
