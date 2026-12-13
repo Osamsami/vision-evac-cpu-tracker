@@ -1,130 +1,171 @@
 """
 Gradio Research Dashboard.
-Provides a web interface to inspect tracking output, metrics, and visualizations.
+Shows tracking output, evaluation metrics. Every number is read from the result files.
+
+Usage:
+    python src/dashboard.py
+    python src/dashboard.py --port 7861 --no-browser
 """
 
-import os
-import pandas as pd
+import argparse
+from pathlib import Path
+from typing import List, Optional, Tuple
+
 import gradio as gr
+import pandas as pd
 
-ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-VIDEO_PATH = os.path.join(ROOT_DIR, "results", "annotated_output.mp4")
-HEATMAP_PATH = os.path.join(ROOT_DIR, "results", "plots", "density_heatmap.png")
-FLOW_PATH = os.path.join(ROOT_DIR, "results", "plots", "flow_rate_comparison.png")
-TRAJ_PATH = os.path.join(ROOT_DIR, "results", "plots", "trajectory_comparison.png")
-LOGS_PATH = os.path.join(ROOT_DIR, "results", "experiment_logs.csv")
-GRID_PATH = os.path.join(ROOT_DIR, "results", "model_comparison_grid.csv")
-PREDS_PATH = os.path.join(ROOT_DIR, "results", "predictions_best.csv")
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "results"
+PLOTS = RESULTS / "plots"
+MISSING = "not available"
+
+CSS = """
+.gradio-container {max-width: 1280px !important; margin: auto !important}
+.tile {border: 1px solid var(--border-color-primary); border-radius: 10px; padding: 12px 16px;
+       background: var(--block-background-fill); height: 100%}
+.tile .name {font-size: 13px; color: var(--body-text-color-subdued)}
+.tile .value {font-size: 24px; font-weight: 600; color: var(--body-text-color); line-height: 1.4}
+.tile .hint {font-size: 12px; color: var(--body-text-color-subdued)}
+"""
+
+MAPPING_NOTE = ("**Known problem:** the tracking results here use the old pixel to metre mapping of `src/tracker.py`, which "
+                "puts the neck entrance at the wrong place in the image. Positions, recall, density and flow are affected.")
+
+def read_table(path: Path) -> pd.DataFrame:
+    return pd.read_csv(path) if path.exists() else pd.DataFrame()
 
 
-def load_metric_summaries():
-    """Reads experiment logs and benchmark grid."""
-    if os.path.exists(LOGS_PATH):
-        df_logs = pd.read_csv(LOGS_PATH)
-        latest = df_logs.iloc[-1]
-        fps_val = f"{latest['CPU_FPS']:.2f} FPS"
-        mota_val = f"{latest['MOTA_pct']:.2f}%"
-        idf1_val = f"{latest['IDF1_pct']:.2f}%"
-        motp_val = f"{latest['MOTP_m']:.3f} m"
-        flow_val = f"{latest['Mean_Flow_Pred_peds_s']:.2f} (Pred) / {latest['Mean_Flow_GT_peds_s']:.2f} (GT) peds/s"
-        density_val = f"{latest['Mean_Density_Pred_peds_m2']:.2f} (Pred) / {latest['Mean_Density_GT_peds_m2']:.2f} (GT) peds/m²"
+def fmt(value: object, unit: str = "", digits: int = 2) -> str:
+    return MISSING if value is None or pd.isna(value) else f"{float(value):.{digits}f}{unit}"
+
+
+def tile(name: str, value: str, hint: str = "") -> str:
+    return f"<div class='tile'><div class='name'>{name}</div><div class='value'>{value}</div><div class='hint'>{hint}</div></div>"
+
+
+def tiles(items: List[Tuple[str, str, str]]) -> None:
+    with gr.Row(equal_height=True):
+        for item in items:
+            with gr.Column(min_width=150):
+                gr.HTML(tile(*item))
+
+
+def image(path: Path, label: str) -> None:
+    if path.exists():
+        gr.Markdown(f"**{label}**")
+        gr.Image(value=str(path), show_label=False, interactive=False)
     else:
-        fps_val = "5.77 FPS"
-        mota_val = "4.78%"
-        idf1_val = "28.94%"
-        motp_val = "0.513 m"
-        flow_val = "1.30 vs 2.10 peds/s"
-        density_val = "0.62 vs 2.05 peds/m²"
-
-    df_grid = pd.read_csv(GRID_PATH) if os.path.exists(GRID_PATH) else pd.DataFrame()
-    df_logs_full = pd.read_csv(LOGS_PATH) if os.path.exists(LOGS_PATH) else pd.DataFrame()
-    return fps_val, mota_val, idf1_val, motp_val, flow_val, density_val, df_grid, df_logs_full
+        gr.Markdown(f"`{path.relative_to(ROOT).as_posix()}` was not found.")
 
 
-def build_dashboard():
-    fps_val, mota_val, idf1_val, motp_val, flow_val, density_val, df_grid, df_logs_full = load_metric_summaries()
+def table(df: pd.DataFrame, empty: str) -> None:
+    if df.empty:
+        gr.Markdown(empty)
+    else:
+        gr.Dataframe(value=df, interactive=False, wrap=True)
 
+
+def v2_runs() -> pd.DataFrame:
+    runs = read_table(RESULTS / "runs.csv")
+    if "v2_corridor_recall_pct" not in runs:
+        return pd.DataFrame()
+    return runs[runs["v2_corridor_recall_pct"].notna()]
+
+
+def v2_tiles(run_id: Optional[str]) -> str:
+    """HTML with the v2 metrics of one run."""
+    runs = v2_runs()
+    rows = runs[runs["run_id"] == run_id] if len(runs) else runs
+    if rows.empty:
+        return "No run with v2 metrics was found in results/runs.csv."
+    r = rows.iloc[0]
+    items = []
+    for zone, label in (("approach", "Approach zone"), ("corridor", "Corridor zone")):
+        items += [(f"{label}, recall", fmt(r[f"v2_{zone}_recall_pct"], "%"), f"{int(r[f'v2_{zone}_gt_obs'])} true positions"),
+                  (f"{label}, precision", fmt(r[f"v2_{zone}_precision_pct"], "%"), "match radius 1 m"),
+                  (f"{label}, F1", fmt(r[f"v2_{zone}_f1_pct"], "%"), "recall and precision combined"),
+                  (f"{label}, IDF1", fmt(r[f"v2_{zone}_idf1_pct"], "%"), "identity kept over time")]
+    items.append(("Density error", fmt(r["v2_density_mae"], " people/m²"), f"neck width {fmt(r['v2_width_m'], ' m', 1)}"))
+    items.append(("Frames without prediction", str(int(r["v2_frames_without_pred"])), f"of {int(r['frames_in_clip'])} frames"))
+    grid = "display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px"
+    head = f"<p>{r['clip_id']}, {r['model']} at {r['imgsz']} px. {r['notes']}</p>"
+    return head + f"<div style='{grid}'>" + "".join(tile(*i) for i in items) + "</div>"
+
+
+def overview_tab() -> None:
+    gr.Markdown(MAPPING_NOTE)
+    logs = read_table(RESULTS / "experiment_logs.csv")
+    if logs.empty:
+        gr.Markdown("`results/experiment_logs.csv` was not found.")
+    else:
+        r = logs.iloc[-1]
+        gr.Markdown(f"### Reference run {r['Experiment_ID']}\n{r['Model']} at {r['Input_Resolution']} px on "
+                    f"{r['Device']}, scored with the original metrics")
+        tiles([("CPU speed", fmt(r["CPU_FPS"], " FPS"), f"{fmt(r['Inference_Time_ms'], ' ms', 1)} per frame"),
+               ("MOTA", fmt(r["MOTA_pct"], "%"), "tracking accuracy"), ("IDF1", fmt(r["IDF1_pct"], "%"), "identity kept"),
+               ("MOTP", fmt(r["MOTP_m"], " m", 3), "position error")])
+        tiles([("Flow, predicted", fmt(r["Mean_Flow_Pred_peds_s"], " people/s"), f"true value {fmt(r['Mean_Flow_GT_peds_s'])}"),
+               ("Density, predicted", fmt(r["Mean_Density_Pred_peds_m2"], " people/m²"),
+                f"true value {fmt(r['Mean_Density_GT_peds_m2'])}"),
+               ("Misses", str(int(r["Misses"])), f"{int(r['False_Positives'])} false positives"),
+               ("ID switches", str(int(r["ID_Switches"])), "")])
+    with gr.Row():
+        with gr.Column():
+            video = RESULTS / "annotated_output.mp4"
+            if video.exists():
+                gr.Markdown("**Tracking output**")
+                gr.Video(value=str(video), show_label=False, interactive=False, autoplay=False)
+            else:
+                gr.Markdown("`results/annotated_output.mp4` was not found.")
+        with gr.Column():
+            image(PLOTS / "trajectory_comparison.png", "True and predicted paths")
+
+
+def tracking_tab() -> None:
+    gr.Markdown("### Metrics v2\nThese count every frame of the clip, only use the area covered by ground truth and "
+                "use the real neck width.")
+    runs = [(f"{r.run_id}: {r.clip_id}, {r.model} at {r.imgsz} px, {r.preprocessing}", r.run_id)
+            for r in v2_runs().itertuples()]
+    first = runs[0][1] if runs else None
+    choice = gr.Dropdown(runs, value=first, label="Run")
+    choice.change(v2_tiles, choice, gr.HTML(v2_tiles(first)))
+    with gr.Row():
+        with gr.Column():
+            image(PLOTS / "density_heatmap.png", "Density, true and predicted")
+        with gr.Column():
+            image(PLOTS / "flow_rate_comparison.png", "Flow over time")
+    with gr.Accordion("Model comparison on CPU", open=False):
+        table(read_table(RESULTS / "model_comparison_grid.csv"), "No comparison grid found.")
+    with gr.Accordion("Experiment log", open=False):
+        table(read_table(RESULTS / "experiment_logs.csv"), "No experiment log found.")
+    with gr.Accordion("All logged runs", open=False):
+        table(read_table(RESULTS / "runs.csv"), "No runs found.")
+
+
+def files_tab() -> None:
+    paths = [RESULTS / "predictions_best.csv", RESULTS / "runs.csv"]
+    gr.File(value=[str(p) for p in paths if p.exists()], label="Result files", file_count="multiple", interactive=False)
+
+
+def build_dashboard() -> gr.Blocks:
     with gr.Blocks(title="Pedestrian Evacuation Tracking Dashboard") as demo:
-        gr.Markdown(
-            """
-            # Pedestrian Evacuation Tracking Dashboard
-            **Model:** YOLOv8-small + ByteTrack (`device='cpu'`) | **Dataset:** Jülich 2021 (`4D010_w120_l200_h0.mp4`, Overhead GoPro Topview)
-            ---
-            """
-        )
-
-        with gr.Row():
-            # Left Column: Video player & trajectory preview
-            with gr.Column(scale=6):
-                gr.Markdown("### Video Tracking Output")
-                if os.path.exists(VIDEO_PATH):
-                    gr.Video(
-                        value=VIDEO_PATH,
-                        label="YOLOv8-small + ByteTrack (CPU @ 640x640)",
-                        interactive=False,
-                        autoplay=False,
-                    )
-                else:
-                    gr.Markdown("Video file not found at `results/annotated_output.mp4`.")
-
-                with gr.Accordion("2D Trajectory Streamlines (Ground Truth vs ByteTrack)", open=False):
-                    if os.path.exists(TRAJ_PATH):
-                        gr.Image(value=TRAJ_PATH, label="Trajectory Paths Across Corridor")
-                    else:
-                        gr.Markdown("Trajectory plot pending generation.")
-
-                with gr.Accordion("Predicted Trajectories Data", open=False):
-                    gr.Markdown("Predicted coordinates $(x_{px}, y_{px}) \\to (x_m, y_m)$:")
-                    if os.path.exists(PREDS_PATH):
-                        gr.File(value=PREDS_PATH, label="predictions_best.csv")
-
-            # Right Column: Metrics & Visualizations
-            with gr.Column(scale=6):
-                gr.Markdown("### Performance & Tracking Metrics")
-
-                with gr.Row():
-                    gr.Number(value=5.77, label="CPU Throughput (FPS)", interactive=False)
-                    gr.Number(value=4.78, label="MOTA (%)", interactive=False)
-                    gr.Number(value=28.94, label="IDF1 (%)", interactive=False)
-                    gr.Number(value=0.513, label="MOTP Error (m)", interactive=False)
-
-                with gr.Row():
-                    gr.Textbox(value=flow_val, label="Flow Rate J (Pred vs GT)", interactive=False)
-                    gr.Textbox(value=density_val, label="Corridor Density ρ (Pred vs GT)", interactive=False)
-
-                gr.Markdown("### Research Visualizations")
-                with gr.Tabs():
-                    with gr.TabItem("Density Heatmap"):
-                        if os.path.exists(HEATMAP_PATH):
-                            gr.Image(value=HEATMAP_PATH, label="Spatial Density Heatmap (300 DPI)")
-                        else:
-                            gr.Markdown("Heatmap not found at `results/plots/density_heatmap.png`.")
-
-                    with gr.TabItem("Flow Rate Comparison"):
-                        if os.path.exists(FLOW_PATH):
-                            gr.Image(value=FLOW_PATH, label="Bottleneck Flow Rate J Over Time")
-                        else:
-                            gr.Markdown("Flow graph not found at `results/plots/flow_rate_comparison.png`.")
-
-                    with gr.TabItem("Model Comparison Grid"):
-                        gr.Markdown("**Comparison Grid on CPU (YOLOv8-nano vs small across 416 vs 640):**")
-                        gr.Dataframe(value=df_grid, interactive=False)
-
-                    with gr.TabItem("Experiment Logs"):
-                        gr.Markdown("**Experiment Logs:**")
-                        gr.Dataframe(value=df_logs_full, interactive=False)
-
-        gr.Markdown(
-            """
-            ---
-            *vision-evac-cpu-tracker: CPU-based multi-object tracking for evacuation research.*
-            """
-        )
-
+        gr.Markdown("# Pedestrian Evacuation Tracking Dashboard\nPedestrian tracking on CPU and an agent-based model "
+                    "of a bottleneck, Jülich 2021 data.")
+        for name, build in (("Overview", overview_tab), ("Tracking", tracking_tab), ("Files", files_tab)):
+            with gr.Tab(name):
+                build()
     return demo
 
 
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--port", type=int, default=7860)
+    p.add_argument("--no-browser", action="store_true", help="do not open a browser window")
+    args = p.parse_args()
+    print(f"Starting the dashboard on http://127.0.0.1:{args.port}")
+    build_dashboard().launch(server_name="127.0.0.1", server_port=args.port, share=False,
+                             inbrowser=not args.no_browser, theme=gr.themes.Soft(primary_hue="blue"), css=CSS)
+
+
 if __name__ == "__main__":
-    demo = build_dashboard()
-    print("Launching Gradio dashboard on http://127.0.0.1:7860...")
-    demo.launch(server_name="127.0.0.1", server_port=7860, share=False, inbrowser=True, theme=gr.themes.Soft(primary_hue="blue"))
+    main()
