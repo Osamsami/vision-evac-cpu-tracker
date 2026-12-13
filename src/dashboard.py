@@ -1,6 +1,6 @@
 """
 Gradio Research Dashboard.
-Shows tracking output, evaluation metrics. Every number is read from the result files.
+Shows tracking output, evaluation metrics and the agent-based model. Every number is read from the result files.
 
 Usage:
     python src/dashboard.py
@@ -9,7 +9,7 @@ Usage:
 
 import argparse
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import gradio as gr
 import pandas as pd
@@ -17,6 +17,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 PLOTS = RESULTS / "plots"
+ABM = RESULTS / "abm"
 MISSING = "not available"
 
 CSS = """
@@ -30,6 +31,11 @@ CSS = """
 
 MAPPING_NOTE = ("**Known problem:** the tracking results here use the old pixel to metre mapping of `src/tracker.py`, which "
                 "puts the neck entrance at the wrong place in the image. Positions, recall, density and flow are affected.")
+
+MEASURES = {"flow_per_s": "Flow (people/s)", "last_crossing_s": "Evacuation time (s)",
+            "front_density": "Density in front (people/m²)", "front_speed": "Speed in front (m/s)",
+            "door_speed": "Speed at the door (m/s)", "exit_speed": "Speed at the exit (m/s)"}
+
 
 def read_table(path: Path) -> pd.DataFrame:
     return pd.read_csv(path) if path.exists() else pd.DataFrame()
@@ -92,6 +98,33 @@ def v2_tiles(run_id: Optional[str]) -> str:
     return head + f"<div style='{grid}'>" + "".join(tile(*i) for i in items) + "</div>"
 
 
+def width_summary(motivation: str, length: float, width: float) -> pd.DataFrame:
+    """Simulated values for one geometry next to the experiment with the same geometry, if there is one."""
+    sim = read_table(ABM / "width_experiment.csv")
+    real = read_table(ABM / "ground_truth_measures.csv")
+    if sim.empty:
+        return sim
+    s = sim[(sim["motivation"] == motivation) & (sim["length_m"] == length) & (sim["width_m"] == width)]
+    r = real[(real["motivation"] == motivation) & (real["length_m"] == length) & (real["width_m"] == width)]
+    return pd.DataFrame([{
+        "Measure": label, "Simulation mean": fmt(s[key].mean()),
+        "Simulation range": f"{s[key].min():.2f} to {s[key].max():.2f}",
+        "Experiment": fmt(r[key].iloc[0]) if len(r) else "no experiment",
+    } for key, label in MEASURES.items()])
+
+
+def validation_table() -> pd.DataFrame:
+    d = read_table(ABM / "validation.csv")
+    if d.empty:
+        return d
+    d = d[d["measure"].isin(MEASURES)].copy()
+    d["measure"] = d["measure"].map(MEASURES)
+    d["role"] = d["role"].str.replace("_", " ")
+    cols: Dict[str, str] = {"run": "Run", "role": "Role", "measure": "Measure", "ground_truth": "Experiment",
+                            "sim_mean": "Simulation", "sim_sd": "Std. dev.", "error_pct": "Error (%)"}
+    return d.sort_values(["role", "run"], ascending=[False, True])[list(cols)].rename(columns=cols).round(2)
+
+
 def overview_tab() -> None:
     gr.Markdown(MAPPING_NOTE)
     logs = read_table(RESULTS / "experiment_logs.csv")
@@ -142,8 +175,46 @@ def tracking_tab() -> None:
         table(read_table(RESULTS / "runs.csv"), "No runs found.")
 
 
+def abm_tab() -> None:
+    val = read_table(ABM / "validation.csv")
+    if val.empty:
+        gr.Markdown("No model results yet. Run `python src/abm_calibrate.py` and `python src/abm_validate.py` first.")
+        return
+    main = val[val["run"] == "4D030_w080_l200_h0"].set_index("measure")
+    gr.Markdown("### Agent-based model in Mesa\nCalibrated on experiments with other widths, then tested on the "
+                "0.8 m run, which was not used for the fit.")
+    tiles([(f"{MEASURES[k]}, 0.8 m run", fmt(main.loc[k, "sim_mean"]),
+            f"experiment {fmt(main.loc[k, 'ground_truth'])}, error {main.loc[k, 'error_pct']:+.1f}%")
+           for k in ("flow_per_s", "last_crossing_s", "front_density", "front_speed")])
+    with gr.Row():
+        with gr.Column():
+            image(ABM / "plots" / "validation_w080.png", "Validation on the 0.8 m run")
+        with gr.Column():
+            image(ABM / "plots" / "validation_errors.png", "Error per measure and run")
+    sim = read_table(ABM / "width_experiment.csv")
+    if not sim.empty:
+        gr.Markdown("### Width experiment\nThe same starting crowd at different neck widths and lengths.")
+        with gr.Row():
+            mot = gr.Radio([("normal (h0)", "h0"), ("hurried (h1)", "h1")], value="h0", label="Motivation")
+            length = gr.Radio(sorted(sim["length_m"].unique().tolist()), value=0.2, label="Neck length (m)")
+            width = gr.Dropdown(sorted(sim["width_m"].unique().tolist()), value=0.8, label="Neck width (m)")
+        out = gr.Dataframe(value=width_summary("h0", 0.2, 0.8), interactive=False)
+        for control in (mot, length, width):
+            control.change(width_summary, [mot, length, width], out)
+        with gr.Row():
+            with gr.Column():
+                image(ABM / "plots" / "width_flow.png", "Flow and neck width")
+            with gr.Column():
+                image(ABM / "plots" / "width_time.png", "Evacuation time and neck width")
+    with gr.Accordion("Validation table", open=False):
+        table(validation_table(), "No validation results found.")
+    with gr.Accordion("Calibrated parameters", open=False):
+        table(read_table(ABM / "calibrated_params.csv"), "No parameters found.")
+
+
 def files_tab() -> None:
-    paths = [RESULTS / "predictions_best.csv", RESULTS / "runs.csv"]
+    paths = [RESULTS / "predictions_best.csv", RESULTS / "runs.csv", ABM / "validation.csv",
+             ABM / "width_experiment.csv", ABM / "ground_truth_measures.csv", ABM / "calibrated_params.csv"]
     gr.File(value=[str(p) for p in paths if p.exists()], label="Result files", file_count="multiple", interactive=False)
 
 
@@ -151,7 +222,8 @@ def build_dashboard() -> gr.Blocks:
     with gr.Blocks(title="Pedestrian Evacuation Tracking Dashboard") as demo:
         gr.Markdown("# Pedestrian Evacuation Tracking Dashboard\nPedestrian tracking on CPU and an agent-based model "
                     "of a bottleneck, Jülich 2021 data.")
-        for name, build in (("Overview", overview_tab), ("Tracking", tracking_tab), ("Files", files_tab)):
+        for name, build in (("Overview", overview_tab), ("Tracking", tracking_tab), ("Agent-based model", abm_tab),
+                            ("Files", files_tab)):
             with gr.Tab(name):
                 build()
     return demo
