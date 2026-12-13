@@ -1,9 +1,10 @@
 """Agent-based model of the bottleneck in Mesa: a collision-free speed model with one agent per person.
 
 Every agent walks towards the neck entrance. Its direction is bent away from close neighbours, its speed
-depends on the free distance to the next person in front. It brakes at once but speeds up gradually. If two
-people block each other, the one closer to the entrance goes first. All agents are updated at the same time from the
-same state, so the order of the agents does not matter. One step is one video frame (1/25 s).
+depends on the free distance to the next person in front. It brakes at once but speeds up gradually. Nobody
+waits for a person who is further from the entrance, so a jam always dissolves from the front. All agents are
+updated at the same time from the same state, so their order does not matter. One step is one video frame
+(1/25 s).
 """
 
 from dataclasses import dataclass
@@ -100,7 +101,7 @@ class BottleneckModel(mesa.Model):
         side = np.abs(e[:, None, 0] * diff[..., 1] - e[:, None, 1] * diff[..., 0])
         in_front = (ahead > 0.0) & (side < p.body)
         to_door = np.where(pos[:, 0] < 0.0, np.hypot(pos[:, 0], pos[:, 1]), -pos[:, 0])
-        in_front &= ~(in_front.T & (to_door[:, None] < to_door[None, :]))
+        in_front &= to_door[None, :] <= to_door[:, None]
         gap = np.where(in_front, dist, np.inf).min(axis=1) - p.body
         before, wish = self.speed[idx], self.free_speed[idx]
         faster = before + (wish - before) * DT / p.relax_time
