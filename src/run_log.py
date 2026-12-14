@@ -29,7 +29,8 @@ def append_run(row: Dict[str, Any], path: Path = RUNS_CSV) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     row = dict(row)
 
-    old = pd.read_csv(path) if path.exists() else pd.DataFrame(columns=COLUMNS)
+    # Old rows are read as text, so their cells are written back exactly as they were.
+    old = pd.read_csv(path, dtype=str, keep_default_na=False) if path.exists() else pd.DataFrame(columns=COLUMNS)
     run_id = row.get("run_id") or f"RUN-{len(old) + 1:03d}"
     row["run_id"] = run_id
     row["timestamp"] = row.get("timestamp") or datetime.now().isoformat(timespec="seconds")
