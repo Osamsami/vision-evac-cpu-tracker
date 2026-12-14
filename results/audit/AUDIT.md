@@ -1,3 +1,7 @@
+> **Correction (2026-12-14):** The old tracking results in this file (MOTA 4.78%, IDF1 28.94%, and the recall, density and flow values)
+> use a wrong pixel to metre mapping and must not be cited.
+> The corrected mapping is in `src/mapping.py`. `src/tracker.py` still uses the old mapping.
+
 # Technical Audit Report: Pedestrian Tracking Pipeline (vision-evac-cpu-tracker)
 
 **Date of Audit:** October 29, 2026  
