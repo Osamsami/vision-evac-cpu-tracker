@@ -16,6 +16,11 @@ COLUMNS = [
     "approach_mota_pct", "approach_idf1_pct", "approach_recall_pct", "approach_misses",
     "density_mae", "flow_mae", "predictions", "unique_tracks",
     "frames_evaluated", "frames_in_clip", "notes",
+    "v2_approach_gt_obs", "v2_approach_recall_pct", "v2_approach_precision_pct", "v2_approach_f1_pct",
+    "v2_approach_recall05_pct", "v2_approach_idf1_pct",
+    "v2_corridor_gt_obs", "v2_corridor_recall_pct", "v2_corridor_precision_pct", "v2_corridor_f1_pct",
+    "v2_corridor_recall05_pct", "v2_corridor_idf1_pct",
+    "v2_density_mae", "v2_width_m", "v2_frames_without_pred",
 ]
 
 
