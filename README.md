@@ -14,6 +14,17 @@ From the repository root, launch the Gradio dashboard with python src/dashboard.
 - `data/README.md` explains how to obtain the dataset. The downloaded files belong under `Data/juelich_2021/trajectories/` and `Data/juelich_2021/videos/` and are not tracked by Git.
 - `requirements.txt` lists the pinned Python packages used by the project.
 
+## Agent-based model
+
+The model in `src/abm_model.py` simulates every person as a Mesa agent. It is calibrated on PeTrack trajectories, not on detector output. No run with a 0.8 m wide neck is used for fitting.
+
+1. `python src/abm_measure.py` measures flow, density and speed in all 24 trajectory files.
+2. `python src/abm_calibrate.py --motivation h0` (and `h1`) fits the model. This takes 15 to 45 minutes each.
+3. `python src/abm_validate.py` tests it on the held-out runs.
+4. `python src/abm_experiments.py` and `python src/abm_plots.py` run the width experiment and draw the plots.
+
+Results are in `results/abm/`. On the held-out run with a 0.8 m wide and 2 m long neck the simulated flow is 22.7% too high. Over all held-out runs the mean flow error is 13.3%. A straight line through flow and width reaches 7.9% without any simulation, so the model does not predict flow better than this simple rule yet.
+
 ## Reference results
 
 The saved experiment log reports the following CPU run:
