@@ -78,6 +78,12 @@ def v2_runs() -> pd.DataFrame:
     return runs[runs["v2_corridor_recall_pct"].notna()]
 
 
+def setup_name(run: pd.Series) -> str:
+    detector = "no network" if pd.isna(run["model"]) or run["model"] == "none" else str(run["model"])
+    size = "" if pd.isna(run["imgsz"]) else f" at {int(run['imgsz'])} px"
+    return f"{run['clip_id']}, {detector}{size}, {run['preprocessing']}"
+
+
 def v2_tiles(run_id: Optional[str]) -> str:
     """HTML with the v2 metrics of one run."""
     runs = v2_runs()
@@ -94,7 +100,7 @@ def v2_tiles(run_id: Optional[str]) -> str:
     items.append(("Density error", fmt(r["v2_density_mae"], " people/m²"), f"neck width {fmt(r['v2_width_m'], ' m', 1)}"))
     items.append(("Frames without prediction", str(int(r["v2_frames_without_pred"])), f"of {int(r['frames_in_clip'])} frames"))
     grid = "display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px"
-    head = f"<p>{r['clip_id']}, {r['model']} at {r['imgsz']} px. {r['notes']}</p>"
+    head = f"<p>{setup_name(r)}. {r['notes']}</p>"
     return head + f"<div style='{grid}'>" + "".join(tile(*i) for i in items) + "</div>"
 
 
@@ -157,8 +163,7 @@ def overview_tab() -> None:
 def tracking_tab() -> None:
     gr.Markdown("### Metrics v2\nThese count every frame of the clip, only use the area covered by ground truth and "
                 "use the real neck width.")
-    runs = [(f"{r.run_id}: {r.clip_id}, {r.model} at {r.imgsz} px, {r.preprocessing}", r.run_id)
-            for r in v2_runs().itertuples()]
+    runs = [(f"{r['run_id']}: {setup_name(r)}", r["run_id"]) for _, r in v2_runs().iterrows()]
     first = runs[0][1] if runs else None
     choice = gr.Dropdown(runs, value=first, label="Run")
     choice.change(v2_tiles, choice, gr.HTML(v2_tiles(first)))
