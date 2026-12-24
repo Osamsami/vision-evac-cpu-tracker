@@ -1,0 +1,2 @@
+split,recordings,seeds_per_recording,abm_mae,baseline_mae,baseline_k
+test,5,5,1.136,0.446145468689226,1.9148191365227538

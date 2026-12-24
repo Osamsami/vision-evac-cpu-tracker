@@ -1,0 +1,8 @@
+{
+  "training_runs": 200,
+  "validation_runs": 40,
+  "test_runs": 25,
+  "source_comparison_runs": 125,
+  "expected_source_comparison_runs": 125,
+  "complete": true
+}

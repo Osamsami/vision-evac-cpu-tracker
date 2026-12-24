@@ -1,0 +1,35 @@
+{
+  "winner": {
+    "key": "wide",
+    "desired_speed_m_s": 1.1,
+    "min_spacing_m": 0.42
+  },
+  "baseline_k": 1.9148191365227538,
+  "training_ids": [
+    "4D010_petrack",
+    "4D050_petrack",
+    "4D080_petrack",
+    "4D090_petrack",
+    "4D120_petrack",
+    "4D130_petrack",
+    "4D200_petrack",
+    "4D300_petrack"
+  ],
+  "validation_ids": [
+    "4D020_petrack",
+    "4D040_petrack",
+    "4D070_petrack",
+    "4D110_petrack"
+  ],
+  "seeds": [
+    11,
+    29,
+    47,
+    71,
+    101
+  ],
+  "training_runs": 200,
+  "validation_runs": 40,
+  "selection": "validation-only selection among training shortlist",
+  "test_used_for_selection": false
+}
