@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite this repository when using VisionEvac."
+title: "VisionEvac: Vision-Calibrated Crowd Evacuation and Bottleneck Simulation"
+type: software
+authors:
+  - family-names: Sami
+    given-names: Osam
+    affiliation: COMSATS University Islamabad, Wah Campus
+  - family-names: Khan
+    given-names: Muhammad Haris
+    affiliation: COMSATS University Islamabad, Wah Campus
+repository-code: https://github.com/Osamsami/vision-evac-cpu-tracker

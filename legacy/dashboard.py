@@ -3,8 +3,8 @@ Gradio Research Dashboard.
 Shows tracking output, evaluation metrics and the agent-based model. Every number is read from the result files.
 
 Usage:
-    python src/dashboard.py
-    python src/dashboard.py --port 7861 --no-browser
+    python legacy/dashboard.py
+    python legacy/dashboard.py --port 7861 --no-browser
 """
 
 import argparse
@@ -15,9 +15,10 @@ import gradio as gr
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
+RESULTS = ROOT / "legacy" / "results"
+CV_LOGS = ROOT / "data" / "processed" / "cv" / "legacy"
 PLOTS = RESULTS / "plots"
-ABM = RESULTS / "abm"
+ABM = ROOT / "results" / "abm_mesa"
 MISSING = "not available"
 
 CSS = """
@@ -29,7 +30,7 @@ CSS = """
 .tile .hint {font-size: 12px; color: var(--body-text-color-subdued)}
 """
 
-MAPPING_NOTE = ("**Known problem:** the tracking results here use the old pixel to metre mapping of `src/tracker.py`, which "
+MAPPING_NOTE = ("**Known problem:** the tracking results here use the old pixel to metre mapping of `legacy/src/tracker.py`, which "
                 "puts the neck entrance at the wrong place in the image. Positions, recall, density and flow are affected.")
 
 MEASURES = {"flow_per_s": "Flow (people/s)", "last_crossing_s": "Evacuation time (s)",
@@ -72,7 +73,7 @@ def table(df: pd.DataFrame, empty: str) -> None:
 
 
 def v2_runs() -> pd.DataFrame:
-    runs = read_table(RESULTS / "runs.csv")
+    runs = read_table(CV_LOGS / "runs.csv")
     if "v2_corridor_recall_pct" not in runs:
         return pd.DataFrame()
     return runs[runs["v2_corridor_recall_pct"].notna()]
@@ -89,7 +90,7 @@ def v2_tiles(run_id: Optional[str]) -> str:
     runs = v2_runs()
     rows = runs[runs["run_id"] == run_id] if len(runs) else runs
     if rows.empty:
-        return "No run with v2 metrics was found in results/runs.csv."
+        return "No run with v2 metrics was found in data/processed/cv/legacy/runs.csv."
     r = rows.iloc[0]
     items = []
     for zone, label in (("approach", "Approach zone"), ("corridor", "Corridor zone")):
@@ -133,9 +134,9 @@ def validation_table() -> pd.DataFrame:
 
 def overview_tab() -> None:
     gr.Markdown(MAPPING_NOTE)
-    logs = read_table(RESULTS / "experiment_logs.csv")
+    logs = read_table(CV_LOGS / "experiment_logs.csv")
     if logs.empty:
-        gr.Markdown("`results/experiment_logs.csv` was not found.")
+        gr.Markdown("`data/processed/cv/legacy/experiment_logs.csv` was not found.")
     else:
         r = logs.iloc[-1]
         gr.Markdown(f"### Reference run {r['Experiment_ID']}\n{r['Model']} at {r['Input_Resolution']} px on "
@@ -150,12 +151,12 @@ def overview_tab() -> None:
                ("ID switches", str(int(r["ID_Switches"])), "")])
     with gr.Row():
         with gr.Column():
-            video = RESULTS / "annotated_output.mp4"
+            video = CV_LOGS / "annotated_output.mp4"
             if video.exists():
                 gr.Markdown("**Tracking output**")
                 gr.Video(value=str(video), show_label=False, interactive=False, autoplay=False)
             else:
-                gr.Markdown("`results/annotated_output.mp4` was not found.")
+                gr.Markdown("`data/processed/cv/legacy/annotated_output.mp4` was not found.")
         with gr.Column():
             image(PLOTS / "trajectory_comparison.png", "True and predicted paths")
 
@@ -173,17 +174,17 @@ def tracking_tab() -> None:
         with gr.Column():
             image(PLOTS / "flow_rate_comparison.png", "Flow over time")
     with gr.Accordion("Model comparison on CPU", open=False):
-        table(read_table(RESULTS / "model_comparison_grid.csv"), "No comparison grid found.")
+        table(read_table(CV_LOGS / "model_comparison_grid.csv"), "No comparison grid found.")
     with gr.Accordion("Experiment log", open=False):
-        table(read_table(RESULTS / "experiment_logs.csv"), "No experiment log found.")
+        table(read_table(CV_LOGS / "experiment_logs.csv"), "No experiment log found.")
     with gr.Accordion("All logged runs", open=False):
-        table(read_table(RESULTS / "runs.csv"), "No runs found.")
+        table(read_table(CV_LOGS / "runs.csv"), "No runs found.")
 
 
 def abm_tab() -> None:
     val = read_table(ABM / "validation.csv")
     if val.empty:
-        gr.Markdown("No model results yet. Run `python src/abm_calibrate.py` and `python src/abm_validate.py` first.")
+        gr.Markdown("No model results yet. See `results/abm_mesa/README.md` for reproduction commands.")
         return
     main = val[val["run"] == "4D030_w080_l200_h0"].set_index("measure")
     gr.Markdown("### Agent-based model in Mesa\nCalibrated on experiments with other widths, then tested on the "
@@ -218,7 +219,7 @@ def abm_tab() -> None:
 
 
 def files_tab() -> None:
-    paths = [RESULTS / "predictions_best.csv", RESULTS / "runs.csv", ABM / "validation.csv",
+    paths = [RESULTS / "predictions_best.csv", CV_LOGS / "runs.csv", ABM / "validation.csv",
              ABM / "width_experiment.csv", ABM / "ground_truth_measures.csv", ABM / "calibrated_params.csv"]
     gr.File(value=[str(p) for p in paths if p.exists()], label="Result files", file_count="multiple", interactive=False)
 
