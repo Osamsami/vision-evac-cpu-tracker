@@ -4,7 +4,19 @@ We tested whether better pedestrian tracking from overhead video produces better
 
 **Osam Sami (FA23-BAI-056)** and **Muhammad Haris Khan (FA23-BAI-022)**, BS Artificial Intelligence, COMSATS University Islamabad, Wah Campus.
 
-[Where we started](#where-we-started) · [Evaluation fix](#evaluation-fix) · [Fine-tuning](#fine-tuning) · [CPU benchmarks](#cpu-benchmarks) · [Mesa model](#mesa-model) · [NetLogo model](#netlogo-model) · [Final results](#final-results) · [Limitations](#limitations) · [Future work](#future-work) · [Dataset and split](#dataset-and-split) · [Setup](#setup-and-reproduce)
+[Project demo](#project-demo) · [Where we started](#where-we-started) · [Evaluation fix](#evaluation-fix) · [Fine-tuning](#fine-tuning) · [CPU benchmarks](#cpu-benchmarks) · [Mesa model](#mesa-model) · [NetLogo model](#netlogo-model) · [Final results](#final-results) · [Limitations](#limitations) · [Future work](#future-work) · [Dataset and split](#dataset-and-split) · [Setup](#setup-and-reproduce)
+
+## Project demo
+
+C01 is a ten-second clip from the training recording. The overhead frame shows the green hats and fitted entrance line used to check the pixel-to-metre mapping.
+
+![Original C01 overhead frame with the corrected entrance mapping](legacy/clips/mapping_check_v2/C01_frame424.jpg)
+
+The saved NetLogo replay compares three inputs at the same geometry, movement settings, and seed 11. The panels show pretrained tracks, fine-tuned tracks, and PeTrack reference positions.
+
+![Animated preview of the original C01 NetLogo replay](docs/assets/original/netlogo-c01-replay.gif)
+
+Open the local README preview at `docs/README-preview.html` to play the original overhead clip, the YOLOv8 and ByteTrack overlay, and the full NetLogo replay.
 
 ## Where we started
 
@@ -30,6 +42,11 @@ The table uses original-colour sampled frames and one-to-one matching at 0.50 m.
 | Fine-tuned, seed 123 | 93.91 | 93.74 |
 | Fine-tuned, seed 42 | 93.88 | 93.1 |
 
+These plots are the original graphics exported with the saved fine-tuning run. The first shows test-set position F1. The second shows test-set IDF1 by detection stride.
+
+![Original held-out detection comparison from the fine-tuning run](docs/assets/original/heldout_detection_comparison.png)
+![Original held-out IDF1 comparison by detector and stride](docs/assets/original/heldout_tracking_comparison.png)
+
 ## CPU benchmarks
 
 We exported the frozen model to ONNX and converted it to OpenVINO for CPU inference. Each backend produced and scored its own tracks. We timed three detection strides, reporting full-pipeline throughput from the cached crop and a separate live-decode test. Detection every third source frame reached the highest throughput in the cache test. Both backends stayed below the 25 FPS video rate. [Export record](data/processed/cv/verified_dec20/part_d_colab_20261219T135214654091Z/deployment/export_status.csv) · [OpenVINO parity](data/processed/cv/verified_dec20/part_d_laptop/parity_20261219T163401400666Z/parity.csv)
@@ -51,6 +68,10 @@ In a separate 300-frame live-decode test, stride 1 ran at 2.87 FPS on ONNX Runti
 
 Mesa was the first simulator in the project history. It used the recorded first positions and first-seen arrival frames from PeTrack. The model fitted flow, crossing time, density and speeds, then tested recordings held out from fitting. A narrow-width run jammed under the first waiting rule. The rule was revised after inspection of those runs, so this was a partially explored test set. On six held-out recordings, mean absolute percentage flow error was **13.3%** for Mesa and **7.9%** for the straight-line width baseline. All six original scripts and every saved table and figure are kept. [Mesa model](https://github.com/Osamsami/vision-evac-cpu-tracker/pull/32) · [Width sweep](https://github.com/Osamsami/vision-evac-cpu-tracker/pull/33) · [Mesa results](results/abm_mesa/held_out_flow_summary.csv) · [Reproduce Mesa](results/abm_mesa/README.md)
 
+The original Mesa validation plot compares observed crossings and individual simulation seeds on the held-out 0.8 m recording.
+
+![Original Mesa validation trajectories for the 0.8 m recording](results/abm_mesa/plots/validation_w080.png)
+
 ## NetLogo model
 
 The initial NetLogo runs compared input sources on five ten-second windows with a fixed, uncalibrated model. In W01 the recording showed 17 exits. The model produced 63 with green-hat input and 60 with PeTrack input. That pointed to a movement model problem even when the arrivals and starts came from the reference.
@@ -70,13 +91,6 @@ flowchart TD
     E --> F["Queue and crossing error"]
     D --> F
 ~~~
-
-![Detection F1 on validation and test](docs/assets/detection-f1.png)
-![IDF1 and MOTA by stride](docs/assets/tracking.png)
-![CPU throughput compared with the 25 FPS source](docs/assets/cpu-speed.png)
-![Colour augmentation results](docs/assets/colour-augmentation.png)
-![Held-out NetLogo flow error](docs/assets/netlogo-held-out.png)
-![C01 entrance crossings by input](docs/assets/input-source.png)
 
 ## Limitations
 
@@ -117,7 +131,6 @@ Use Python 3.12. Mesa dependencies are in [requirements.txt](requirements.txt). 
 python -m pip install -r requirements.txt
 python -m unittest discover -s cv -p "test_evaluate_unified.py"
 python -m unittest discover -s cv -p "test_label_geometry.py"
-python docs/make_figures.py
 ~~~
 
 The public candidate keeps the [training notebook](cv/notebooks/visionevac_colab.ipynb), the [Mesa code](abm_mesa/), the [NetLogo code](abm_netlogo/verified_dec20/), and the [first notebooks, Gradio dashboard, and audit](legacy/). [Methods and inputs](docs/METHODS.md) describe which runs need local weights and source data. The fine-tuned model weights and real-footage demo stay local while redistribution terms are confirmed.
