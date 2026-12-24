@@ -1,0 +1,2 @@
+recording,pairs_used,people_in_fit_frames,median_training_fit_residual_m,p95_training_fit_residual_m,initialisation,crop_size,overlap,fixed_pixel_grid_points,mapping_change_median_m,mapping_change_p95_m,mapping_change_max_m
+4D010_w120_l200_h0,2854,3163,0.04436755321757047,0.08948836613386144,existing rough camera estimate; no old polynomial coefficients used for fitting,960,192,961,0.02556672878862492,0.16609358946467012,0.4159617160670676

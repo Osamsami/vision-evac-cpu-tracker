@@ -1,0 +1,36 @@
+{
+  "all_tile_count": 6,
+  "selected_tile_ids": [
+    "t00",
+    "t01",
+    "t04",
+    "t05"
+  ],
+  "selected_rectangles": [
+    [
+      1281,
+      704,
+      2241,
+      1664
+    ],
+    [
+      1971,
+      704,
+      2931,
+      1664
+    ],
+    [
+      1281,
+      1499,
+      2241,
+      2459
+    ],
+    [
+      1971,
+      1499,
+      2931,
+      2459
+    ]
+  ],
+  "selection_rule": "minimum complete coverage of the fixed training ROI; geometry only, no labels or held-out performance used"
+}
