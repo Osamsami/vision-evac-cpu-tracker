@@ -1,0 +1,6 @@
+{
+  "name": "tinylens",
+  "status": "validation measured; CPU ONNX provider",
+  "revision": "811125ada0248e2fd2951efa7814a37c62c42072",
+  "sha256": "ffa44de7611507e3a0584e9240181c2a3faa668d417ff2da19de0dd7450dae78"
+}
