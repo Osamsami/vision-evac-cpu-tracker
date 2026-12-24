@@ -1,0 +1,25 @@
+recording,run_id,width_m,neck_length_m,motivation,special_suffix,abm_split,cv_split,fps,trajectory_path,local_video_path,bytes,split_reason
+4D010_w120_l200_h0,4D010,1.2,2.0,h0,,train,train,25,data/raw/juelich_2021/trajectories/4D010_w120_l200_h0.txt,data/raw/juelich_2021/videos/4D010_w120_l200_h0.mp4,6774537,predeclared width/motivation mix; no trajectory outcomes used
+4D020_w120_l200_h1,4D020,1.2,2.0,h1,,validation,validation,25,data/raw/juelich_2021/trajectories/4D020_w120_l200_h1.txt,data/raw/juelich_2021/videos/4D020_w120_l200_h1.mp4,5115563,predeclared width/motivation mix; no trajectory outcomes used
+4D030_w080_l200_h0,4D030,0.8,2.0,h0,,test,test,25,data/raw/juelich_2021/trajectories/4D030_w080_l200_h0.txt,data/raw/juelich_2021/videos/4D030_w080_l200_h0.mp4,10676778,predeclared width/motivation mix; no trajectory outcomes used
+4D040_w080_l200_h1,4D040,0.8,2.0,h1,,validation,no CV video,25,data/raw/juelich_2021/trajectories/4D040_w080_l200_h1.txt,,8303663,predeclared width/motivation mix; no trajectory outcomes used
+4D050_w160_l021_h0,4D050,1.6,0.21,h0,,train,no CV video,25,data/raw/juelich_2021/trajectories/4D050_w160_l021_h0.txt,,4018552,predeclared width/motivation mix; no trajectory outcomes used
+4D060_w160_l021_h1,4D060,1.6,0.21,h1,,test,no CV video,25,data/raw/juelich_2021/trajectories/4D060_w160_l021_h1.txt,,3016463,predeclared width/motivation mix; no trajectory outcomes used
+4D070_w120_l021_h0,4D070,1.2,0.21,h0,,validation,no CV video,25,data/raw/juelich_2021/trajectories/4D070_w120_l021_h0.txt,,5493010,predeclared width/motivation mix; no trajectory outcomes used
+4D080_w120_l021_h1,4D080,1.2,0.21,h1,,train,no CV video,25,data/raw/juelich_2021/trajectories/4D080_w120_l021_h1.txt,,4213674,predeclared width/motivation mix; no trajectory outcomes used
+4D090_w100_l021_h0,4D090,1.0,0.21,h0,,train,no CV video,25,data/raw/juelich_2021/trajectories/4D090_w100_l021_h0.txt,,6245043,predeclared width/motivation mix; no trajectory outcomes used
+4D100_w100_l021_h1,4D100,1.0,0.21,h1,,test,no CV video,25,data/raw/juelich_2021/trajectories/4D100_w100_l021_h1.txt,,4859490,predeclared width/motivation mix; no trajectory outcomes used
+4D110_w080_l021_h0,4D110,0.8,0.21,h0,,validation,no CV video,25,data/raw/juelich_2021/trajectories/4D110_w080_l021_h0.txt,,8162812,predeclared width/motivation mix; no trajectory outcomes used
+4D120_w080_l021_h1,4D120,0.8,0.21,h1,,train,no CV video,25,data/raw/juelich_2021/trajectories/4D120_w080_l021_h1.txt,,7283763,predeclared width/motivation mix; no trajectory outcomes used
+4D130_w080_l021_h2,4D130,0.8,0.21,h2,,train,no CV video,25,data/raw/juelich_2021/trajectories/4D130_w080_l021_h2.txt,,6408219,predeclared width/motivation mix; no trajectory outcomes used
+4D200_w070_l021_h0,4D200,0.7,0.21,h0,,train,no CV video,25,data/raw/juelich_2021/trajectories/4D200_w070_l021_h0.txt,,17791263,predeclared width/motivation mix; no trajectory outcomes used
+4D210_w070_l021_h1,4D210,0.7,0.21,h1,,test,no CV video,25,data/raw/juelich_2021/trajectories/4D210_w070_l021_h1.txt,,13261664,predeclared width/motivation mix; no trajectory outcomes used
+4D220_w070_l021_h2_025,4D220,0.7,0.21,h2,025,excluded,no CV video,25,data/raw/juelich_2021/trajectories/4D220_w070_l021_h2_025.txt,,184570,special suffix or he condition; not pooled with ordinary h0/h1/h2 recordings
+4D230_w070_l021_h2_050,4D230,0.7,0.21,h2,050,excluded,no CV video,25,data/raw/juelich_2021/trajectories/4D230_w070_l021_h2_050.txt,,806648,special suffix or he condition; not pooled with ordinary h0/h1/h2 recordings
+4D240_w070_l021_h2_075,4D240,0.7,0.21,h2,075,excluded,no CV video,25,data/raw/juelich_2021/trajectories/4D240_w070_l021_h2_075.txt,,1798451,special suffix or he condition; not pooled with ordinary h0/h1/h2 recordings
+4D251_w070_l021_h2_100,4D251,0.7,0.21,h2,100,excluded,no CV video,25,data/raw/juelich_2021/trajectories/4D251_w070_l021_h2_100.txt,,4851996,special suffix or he condition; not pooled with ordinary h0/h1/h2 recordings
+4D290_w070_l021_he_slow,4D290,0.7,0.21,he,slow,excluded,no CV video,25,data/raw/juelich_2021/trajectories/4D290_w070_l021_he_slow.txt,,26333200,special suffix or he condition; not pooled with ordinary h0/h1/h2 recordings
+4D291_w070_l021_he,4D291,0.7,0.21,he,,excluded,no CV video,25,data/raw/juelich_2021/trajectories/4D291_w070_l021_he.txt,,14524024,special suffix or he condition; not pooled with ordinary h0/h1/h2 recordings
+4D300_w060_l021_h0,4D300,0.6,0.21,h0,,train,no CV video,25,data/raw/juelich_2021/trajectories/4D300_w060_l021_h0.txt,,22937421,predeclared width/motivation mix; no trajectory outcomes used
+4D310_w060_l021_he,4D310,0.6,0.21,he,,excluded,no CV video,25,data/raw/juelich_2021/trajectories/4D310_w060_l021_he.txt,,22143397,special suffix or he condition; not pooled with ordinary h0/h1/h2 recordings
+4D340_w060_l021_h2,4D340,0.6,0.21,h2,,test,no CV video,25,data/raw/juelich_2021/trajectories/4D340_w060_l021_h2.txt,,1484939,predeclared width/motivation mix; no trajectory outcomes used

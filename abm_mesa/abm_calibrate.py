@@ -1,12 +1,12 @@
 """Fit the bottleneck model to ground truth trajectories.
 
 Usage:
-    python src/abm_calibrate.py --motivation h0
-    python src/abm_calibrate.py --motivation h1
+    python -m abm_mesa.abm_calibrate --motivation h0
+    python -m abm_mesa.abm_calibrate --motivation h1
 
 The split is fixed here: no 0.8 m run and no run listed in HELD_OUT is ever used for fitting.
-Every tested parameter set is written to results/abm/calibration_<motivation>.csv and the best one to
-results/abm/calibrated_params.csv.
+Every tested parameter set is written to results/abm_mesa/reproduced/calibration_<motivation>.csv and the best one to
+results/abm_mesa/reproduced/calibrated_params.csv.
 """
 
 import argparse
@@ -19,8 +19,8 @@ import numpy as np
 import pandas as pd
 from scipy.stats import qmc
 
-from abm_measure import OUT_DIR, exit_speed, load_run, measure, run_info
-from abm_model import BottleneckModel, Params, start_positions
+from .abm_measure import ARCHIVE_DIR, OUT_DIR, exit_speed, load_run, measure, run_info
+from .abm_model import BottleneckModel, Params, start_positions
 
 CALIBRATION = {
     "h0": ["4D010_w120_l200_h0", "4D050_w160_l021_h0", "4D070_w120_l021_h0", "4D090_w100_l021_h0",
@@ -109,7 +109,12 @@ def calibrate(motivation: str, workers: int, n_first: int, n_next: int) -> None:
 
 
 def load_params(motivation: str) -> Params:
-    table = pd.read_csv(OUT_DIR / "calibrated_params.csv").set_index("motivation")
+    saved = ARCHIVE_DIR / "calibrated_params.csv"
+    reproduced = OUT_DIR / saved.name
+    table = pd.read_csv(saved)
+    if reproduced.is_file():
+        table = pd.concat([table, pd.read_csv(reproduced)]).drop_duplicates("motivation", keep="last")
+    table = table.set_index("motivation")
     return Params(**{k: float(table.loc[motivation, k]) for k in asdict(Params())})
 
 
