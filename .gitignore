@@ -7,10 +7,56 @@ venv/
 *.part
 *.zip
 *.mp4
-Data/
-clips/*.mp4
 .env
-GEMINI.md
 AGENTS.md
 specs/
-CLAUDE.md
+data/raw/
+data/weights/
+data/processed/cv/windows/
+data/processed/netlogo/runs/
+
+# Local derived image caches and human annotation review (never push).
+data/processed/cv/verified_dec20/label_data/
+data/processed/cv/verified_dec20/label_checks/
+
+# Local instructions, reports and publication working files
+/PUBLISH_NOTES.md
+/GITHUB_PLAN.md
+/STATUS*.md
+/spec/
+/rules/
+/prompts/
+/.publish-local/
+
+# Local presentation and dashboard
+/ui/
+/presentation/
+/presentation_v1/
+*.pptx
+*.ppt
+
+# Local data derivatives and checkpoints
+*.onnx
+*.bin
+*.npy
+*.log
+*.tmp
+.env.*
+/data/WORKSPACE-INVENTORY.md
+/data/clips/W??_petrack.csv
+/data/processed/cv/verified_dec20/colab_smoke/
+/data/processed/cv/verified_dec20/overnight*/
+/data/processed/cv/verified_dec20/*/training/
+/data/processed/cv/verified_dec20/*/dependency_temp/
+/data/processed/cv/verified_dec20/*/ultralytics_config/
+/data/processed/cv/verified_dec20/*/dual_benchmark_*/
+/data/processed/netlogo/verified_dec20/experiment_*/groups/
+/data/processed/netlogo/verified_dec20/experiment_*/inputs/
+
+# Local preview and footage pending redistribution confirmation
+/docs/README-preview.html
+/docs/media/
+/docs/assets/local-footage/
+
+# Reproduction outputs and publication review files
+/results/abm_mesa/reproduced/

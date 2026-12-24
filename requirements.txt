@@ -1,16 +1,21 @@
-﻿opencv-python==5.0.0.93
+--extra-index-url https://download.pytorch.org/whl/cpu
 numpy==2.5.3
 pandas==3.0.6
+scipy==1.18.1
+opencv-python==5.0.0.93
 ultralytics==8.4.191
 torch==2.15.0+cpu
 torchvision==0.29.2+cpu
+onnxruntime==1.30.0
+openvino==2026.5.1
+psutil==7.2.2
 imageio==2.38.0
 imageio-ffmpeg==0.7.0
 lap==0.5.13
 matplotlib==3.11.2
-scipy==1.18.1
 motmetrics==1.4.0
-gradio==6.31.0
 nbformat==5.11.1
-nbclient==0.11.0
+huggingface-hub==1.33.0
+pyyaml==6.0.3
 Mesa==3.5.4
+gradio==6.31.0

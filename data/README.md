@@ -1,16 +1,5 @@
-﻿# Dataset
+# Data layout
 
-The dataset is provided by Forschungszentrum Juelich. The download link will be added in a later update.
+Use the [official archive](https://ped.fz-juelich.de/da/2021bottleneck) and the [dataset DOI](https://doi.org/10.34735/ped.2021.9). Put the three overhead videos under data/raw/juelich_2021/videos/ and the 24 PeTrack trajectory text files under data/raw/juelich_2021/trajectories/. Recording and clip membership are documented in the split and clip manifests. The public files here contain manifests and research results.
 
-Source: Forschungszentrum Juelich, DOI [10.34735/ped.2021.9](https://doi.org/10.34735/ped.2021.9). The dataset is licensed under CC BY 4.0; retain attribution to the source when reusing it.
-
-After downloading and extracting the dataset, place the files in this layout:
-
-```text
-Data/
-└── juelich_2021/
-    ├── trajectories/
-    └── videos/
-```
-
-The `trajectories/` folder contains the PeTrack trajectory files, and `videos/` contains the top-view recordings. These dataset files are local and are not tracked by Git.
+The locally prepared dataset pack is private pending confirmation of redistribution terms. See the repository README for the dataset citation and limitations.
