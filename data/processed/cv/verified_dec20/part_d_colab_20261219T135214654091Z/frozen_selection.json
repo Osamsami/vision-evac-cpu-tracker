@@ -1,0 +1,154 @@
+{
+  "box": "024",
+  "ranking": [
+    {
+      "name": "colour_B",
+      "seeds": 2,
+      "val_f1_mean": 93.895,
+      "val_f1_sd": 0.02121320343559723,
+      "val_map50_mean": 0.8781373194774538
+    },
+    {
+      "name": "lr_longer",
+      "seeds": 2,
+      "val_f1_mean": 93.28999999999999,
+      "val_f1_sd": 0.24041630560341348,
+      "val_map50_mean": 0.8740963741193515
+    },
+    {
+      "name": "box024",
+      "seeds": 2,
+      "val_f1_mean": 93.13499999999999,
+      "val_f1_sd": 0.035355339059330394,
+      "val_map50_mean": 0.8793999847369169
+    },
+    {
+      "name": "size_small",
+      "seeds": 2,
+      "val_f1_mean": 92.62,
+      "val_f1_sd": 0.5515432893255079,
+      "val_map50_mean": 0.9117088157932339
+    },
+    {
+      "name": "res960",
+      "seeds": 2,
+      "val_f1_mean": 92.505,
+      "val_f1_sd": 1.0111626970967527,
+      "val_map50_mean": 0.8919335326241874
+    },
+    {
+      "name": "train_full",
+      "seeds": 2,
+      "val_f1_mean": 68.045,
+      "val_f1_sd": 19.169664837967296,
+      "val_map50_mean": 0.000883532395158902
+    }
+  ],
+  "winner": {
+    "name": "colour_B",
+    "box": "024",
+    "size": "n",
+    "imgsz": 640,
+    "form": "crops",
+    "colour": "B",
+    "lr": 0.001,
+    "epochs": 5,
+    "seed": 123,
+    "run": "colour_B_seed123",
+    "weight": "training/colour_B_seed123/weights/best.pt",
+    "sha256": "527a672c209d6678ffb6e0e197a1547e6ff834dded3e3df4929de5e466681215",
+    "train_and_val_s": 288.75700744799997,
+    "val_position_f1_pct": 93.91,
+    "val_pseudo_map50": 0.8741738814234175
+  },
+  "tracker": {
+    "high": 0.4,
+    "low": 0.05,
+    "new": 0.4,
+    "match": 0.8
+  },
+  "colour_models": {
+    "A": [
+      {
+        "name": "box024",
+        "box": "024",
+        "size": "n",
+        "imgsz": 640,
+        "form": "crops",
+        "colour": "A",
+        "lr": 0.001,
+        "epochs": 5,
+        "seed": 42,
+        "run": "box024_seed42",
+        "weight": "training/box024_seed42/weights/best.pt",
+        "sha256": "fa62ac49a0e0c8c283f72273f329dffb1471e99287e255a4b90fd95beb9d7d97",
+        "train_and_val_s": 316.23582934800015,
+        "val_position_f1_pct": 93.11,
+        "val_pseudo_map50": 0.8930266819765008
+      },
+      {
+        "name": "box024",
+        "box": "024",
+        "size": "n",
+        "imgsz": 640,
+        "form": "crops",
+        "colour": "A",
+        "lr": 0.001,
+        "epochs": 5,
+        "seed": 123,
+        "run": "box024_seed123",
+        "weight": "training/box024_seed123/weights/best.pt",
+        "sha256": "68ca37bd6f2ec79168c8d7f58032e9c494fa4de34e36ec9b6765cb664381d653",
+        "train_and_val_s": 252.37688865799964,
+        "val_position_f1_pct": 93.16,
+        "val_pseudo_map50": 0.865773287497333
+      }
+    ],
+    "B": [
+      {
+        "name": "colour_B",
+        "box": "024",
+        "size": "n",
+        "imgsz": 640,
+        "form": "crops",
+        "colour": "B",
+        "lr": 0.001,
+        "epochs": 5,
+        "seed": 42,
+        "run": "colour_B_seed42",
+        "weight": "training/colour_B_seed42/weights/best.pt",
+        "sha256": "fd61f78d7b810ec876cfb18ba6ef61bf815dfdd3da9dcd3e884ac40d77378f28",
+        "train_and_val_s": 290.9444973460004,
+        "val_position_f1_pct": 93.88,
+        "val_pseudo_map50": 0.88210075753149
+      },
+      {
+        "name": "colour_B",
+        "box": "024",
+        "size": "n",
+        "imgsz": 640,
+        "form": "crops",
+        "colour": "B",
+        "lr": 0.001,
+        "epochs": 5,
+        "seed": 123,
+        "run": "colour_B_seed123",
+        "weight": "training/colour_B_seed123/weights/best.pt",
+        "sha256": "527a672c209d6678ffb6e0e197a1547e6ff834dded3e3df4929de5e466681215",
+        "train_and_val_s": 288.75700744799997,
+        "val_position_f1_pct": 93.91,
+        "val_pseudo_map50": 0.8741738814234175
+      }
+    ]
+  },
+  "selection_recording": "4D020_w120_l200_h1",
+  "position_gate_m": 0.5,
+  "test_used_for_selection": false,
+  "baseline_tracker": {
+    "high": 0.25,
+    "low": 0.05,
+    "new": 0.25,
+    "match": 0.8
+  },
+  "operating_conf": 0.15
+}

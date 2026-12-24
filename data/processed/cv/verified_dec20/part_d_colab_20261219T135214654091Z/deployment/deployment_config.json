@@ -1,0 +1,53 @@
+{
+  "name": "colour_B",
+  "box": "024",
+  "size": "n",
+  "imgsz": 640,
+  "form": "crops",
+  "colour": "B",
+  "lr": 0.001,
+  "epochs": 5,
+  "seed": 123,
+  "run": "colour_B_seed123",
+  "weight": "training/colour_B_seed123/weights/best.pt",
+  "sha256": "527a672c209d6678ffb6e0e197a1547e6ff834dded3e3df4929de5e466681215",
+  "train_and_val_s": 288.75700744799997,
+  "val_position_f1_pct": 93.91,
+  "val_pseudo_map50": 0.8741738814234175,
+  "pt_sha256": "527a672c209d6678ffb6e0e197a1547e6ff834dded3e3df4929de5e466681215",
+  "roi": [
+    1281,
+    704,
+    2931,
+    2459
+  ],
+  "tiles": [
+    [
+      1281,
+      704,
+      2241,
+      1664
+    ],
+    [
+      1971,
+      704,
+      2931,
+      1664
+    ],
+    [
+      1281,
+      1499,
+      2241,
+      2459
+    ],
+    [
+      1971,
+      1499,
+      2931,
+      2459
+    ]
+  ],
+  "nms_iou": 0.5,
+  "position_gate_m": 0.5,
+  "min_conf": 0.02
+}

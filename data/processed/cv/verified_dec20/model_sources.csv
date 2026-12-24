@@ -1,0 +1,6 @@
+model,source,license_status,format,decision
+coco_v8s,https://huggingface.co/Ultralytics/YOLOv8,AGPL-3.0 (official repository),Ultralytics PT,local existing weight with SHA256
+wesjos_n,https://huggingface.co/wesjos/YOLO-head-detection,AGPL-3.0 (model card),v8n-head.pt,download exact resolved revision
+wesjos_s,https://huggingface.co/wesjos/YOLO-head-detection,AGPL-3.0 (model card),v8s-head.pt,download exact resolved revision
+abcfsa,https://github.com/Abcfsa/YOLOv8_head_detector,original repository license not verified,nano.pt and medium.pt,excluded pending explicit license verification
+tinylens,https://huggingface.co/tinylens/head-detector-base,Apache-2.0 (model card),D-FINE ONNX normalized cxcywh,optional independent ONNX adapter; skip if output contract fails

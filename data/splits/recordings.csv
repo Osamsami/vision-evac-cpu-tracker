@@ -1,0 +1,4 @@
+recording,split,width_m,motivation,video_path,trajectory_path
+4D010_w120_l200_h0,train,1.2,h0,data/raw/juelich_2021/videos/4D010_w120_l200_h0.mp4,data/raw/juelich_2021/trajectories/4D010_w120_l200_h0.txt
+4D020_w120_l200_h1,validation,1.2,h1,data/raw/juelich_2021/videos/4D020_w120_l200_h1.mp4,data/raw/juelich_2021/trajectories/4D020_w120_l200_h1.txt
+4D030_w080_l200_h0,test,0.8,h0,data/raw/juelich_2021/videos/4D030_w080_l200_h0.mp4,data/raw/juelich_2021/trajectories/4D030_w080_l200_h0.txt

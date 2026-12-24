@@ -1,0 +1,3 @@
+format,path,status,error
+onnx,deployment/selected.onnx,"exported; consult parity rows, not CPU benchmark",
+openvino,,not verified,"AssertionError(""ERROR ❌️ argument 'simplify' is not supported for format='openvino'"")"

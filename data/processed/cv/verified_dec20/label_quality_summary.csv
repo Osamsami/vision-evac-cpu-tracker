@@ -1,0 +1,4 @@
+recording,split,source_frames,petrack_positions,projected_boxes,rejected_positions,hat_components,boxes_containing_hat_center,hat_centers_inside_box
+4D010_w120_l200_h0,train,364,24845,24845,0,38170,22594,22590
+4D020_w120_l200_h1,validation,287,19320,19320,0,29904,17721,17661
+4D030_w080_l200_h0,test,306,30679,30679,0,34960,27099,27084

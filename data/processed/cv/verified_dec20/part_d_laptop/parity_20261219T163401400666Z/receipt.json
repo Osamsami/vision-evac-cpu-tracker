@@ -1,0 +1,15 @@
+{
+  "hardware": "laptop CPU Intel Core i5-8250U (4 physical cores/8 logical; ORT intra-op 4, inter-op 1)",
+  "selected_seed": 123,
+  "onnx_sha256": "5af39328ae7e0680a4fa86a38fd8c93706f71ca0d87b24b7b8685e5cd2bfe831",
+  "pt_sha256": "527a672c209d6678ffb6e0e197a1547e6ff834dded3e3df4929de5e466681215",
+  "ort_version": "1.30.0",
+  "onnx_parity_pass": true,
+  "openvino": {
+    "status": "verified parity on 3 validation frames",
+    "version": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+    "xml": "data/processed/cv/verified_dec20/part_d_laptop/parity_20261219T163401400666Z/selected.xml",
+    "xml_sha256": "37c82f044c6d0bba2a812da73ac98015621e336e4b25b1fbb88c3ded0ca40101",
+    "bin_sha256": "9c6f796777d918d404823d12483ddbfadc537c7e7bb13ad6b074e5d595e037d0"
+  }
+}

@@ -1,0 +1,4 @@
+recording,split,reported_video_frames,decodable_video_frames,gt_last_frame,usable_last_frame,sampled_images,stride,width_px,height_px,fps,partial_video
+4D010_w120_l200_h0,train,1889,1889,1819,1819,364,5,4000,3000,25.0,False
+4D020_w120_l200_h1,validation,1502,1502,1434,1434,287,5,4000,3000,25.0,False
+4D030_w080_l200_h0,test,3115,1530,3037,1529,306,5,4000,3000,25.0,True

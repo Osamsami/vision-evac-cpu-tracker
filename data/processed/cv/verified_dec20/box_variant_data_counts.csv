@@ -1,0 +1,7 @@
+split,form,images,original_boxes,tight_boxes
+test,crops,1224,45769,45555
+test,full,306,30679,30679
+train,crops,1456,39603,39359
+train,full,364,24845,24845
+validation,crops,1148,31422,31223
+validation,full,287,19320,19320
