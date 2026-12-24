@@ -1,10 +1,10 @@
 """Simulate the same crowd at different neck widths and lengths.
 
 Usage:
-    python src/abm_experiments.py
+    python -m abm_mesa.abm_experiments
 
 Every simulation starts with the 136 people of run 4D010 at their real first positions, so only the geometry,
-the parameter set (h0 normal, h1 hurried) and the random seed change. Writes results/abm/width_experiment.csv.
+the parameter set (h0 normal, h1 hurried) and the random seed change. Writes results/abm_mesa/reproduced/width_experiment.csv.
 """
 
 from concurrent.futures import ProcessPoolExecutor
@@ -12,9 +12,9 @@ from typing import Dict, Tuple
 
 import pandas as pd
 
-from abm_calibrate import load_params
-from abm_measure import OUT_DIR, exit_speed, load_run, measure
-from abm_model import BottleneckModel, start_positions
+from .abm_calibrate import load_params
+from .abm_measure import OUT_DIR, exit_speed, load_run, measure
+from .abm_model import BottleneckModel, start_positions
 
 START_RUN = "4D010_w120_l200_h0"
 WIDTHS = [0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0]
@@ -32,6 +32,7 @@ def one(task: Tuple[str, float, float, int]) -> Dict[str, object]:
 
 
 def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     tasks = [(m, w, length, s) for m in ("h0", "h1") for length in LENGTHS for w in WIDTHS for s in SEEDS]
     with ProcessPoolExecutor(6) as pool:
         table = pd.DataFrame(list(pool.map(one, tasks)))

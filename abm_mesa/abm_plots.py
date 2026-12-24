@@ -1,7 +1,7 @@
-"""Draw the plots of the agent-based model from the result files in results/abm/.
+"""Draw Mesa plots from reproduced tables when available, or from the original archive.
 
 Usage:
-    python src/abm_plots.py
+    python -m abm_mesa.abm_plots
 """
 
 import matplotlib
@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from abm_measure import OUT_DIR
+from .abm_measure import ARCHIVE_DIR, OUT_DIR
 
 BLUE, ORANGE, INK, MUTED, GRID = "#257de0", "#f47230", "#191919", "#666666", "#e7e7e7"
 COLORS = {"h0": BLUE, "h1": ORANGE}
@@ -33,8 +33,13 @@ def save(fig: plt.Figure, name: str) -> None:
     print("Wrote", folder / name)
 
 
+def read_results(name: str) -> pd.DataFrame:
+    reproduced = OUT_DIR / name
+    return pd.read_csv(reproduced if reproduced.is_file() else ARCHIVE_DIR / name)
+
+
 def plot_validation_curve() -> None:
-    d = pd.read_csv(OUT_DIR / "validation_crossings.csv")
+    d = read_results("validation_crossings.csv")
     fig, ax = plt.subplots(figsize=(7, 4.2))
     for seed, g in d[d["source"] == "simulation"].groupby("seed"):
         ax.step(g["time_s"], np.arange(1, len(g) + 1), where="post", color=BLUE, lw=1, alpha=0.45,
@@ -48,7 +53,7 @@ def plot_validation_curve() -> None:
 
 
 def plot_errors() -> None:
-    d = pd.read_csv(OUT_DIR / "validation.csv")
+    d = read_results("validation.csv")
     d = d[d["measure"].isin(LABELS)]
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True, sharex=True)
     for ax, role, title in zip(axes, ["calibration", "held_out"], ["Runs used for calibration", "Held-out runs"]):
@@ -66,8 +71,8 @@ def plot_errors() -> None:
 
 
 def plot_width(column: str, label: str, title: str, name: str) -> None:
-    sim = pd.read_csv(OUT_DIR / "width_experiment.csv")
-    real = pd.read_csv(OUT_DIR / "ground_truth_measures.csv")
+    sim = read_results("width_experiment.csv")
+    real = read_results("ground_truth_measures.csv")
     if column == "last_crossing_s":
         real = real[real["n_people"].between(126, 137)]
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True, sharex=True)

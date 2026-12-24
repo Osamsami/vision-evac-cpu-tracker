@@ -1,9 +1,9 @@
 """Measure flow, density and speed at the bottleneck. Used for ground truth and for simulated trajectories.
 
 Usage:
-    python src/abm_measure.py
+    python -m abm_mesa.abm_measure
 
-Writes results/abm/ground_truth_measures.csv with one row per trajectory file. The neck starts at x = 0 m.
+Writes results/abm_mesa/reproduced/ground_truth_measures.csv with one row per trajectory file. The neck starts at x = 0 m.
 """
 
 import re
@@ -14,8 +14,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-TRAJ_DIR = ROOT / "Data" / "juelich_2021" / "trajectories"
-OUT_DIR = ROOT / "results" / "abm"
+TRAJ_DIR = ROOT / "data" / "raw" / "juelich_2021" / "trajectories"
+ARCHIVE_DIR = ROOT / "results" / "abm_mesa"
+OUT_DIR = ARCHIVE_DIR / "reproduced"
 FPS = 25.0
 
 FRONT_X = (-1.2, -0.2)

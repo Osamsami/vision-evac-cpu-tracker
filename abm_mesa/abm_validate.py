@@ -1,9 +1,9 @@
 """Check the calibrated model on runs that were not used for fitting, above all the 0.8 m runs.
 
 Usage:
-    python src/abm_validate.py
+    python -m abm_mesa.abm_validate
 
-Writes results/abm/validation.csv (one row per run and measure) and results/abm/validation_crossings.csv
+Writes results/abm_mesa/reproduced/validation.csv (one row per run and measure) and results/abm_mesa/reproduced/validation_crossings.csv
 (crossing times of the 0.8 m, 2 m long run). As a reference the flow is also compared with a straight line
 fitted to flow and width of the calibration runs, which needs no simulation at all.
 """
@@ -14,8 +14,8 @@ from typing import Dict, List, Tuple
 import numpy as np
 import pandas as pd
 
-from abm_calibrate import CALIBRATION, HELD_OUT, WEIGHTS, all_measures, load_params, simulate
-from abm_measure import OUT_DIR, crossing_times, load_run, run_info
+from .abm_calibrate import CALIBRATION, HELD_OUT, WEIGHTS, all_measures, load_params, simulate
+from .abm_measure import OUT_DIR, crossing_times, load_run, run_info
 
 SEEDS = range(100, 110)
 MAIN_RUN = "4D030_w080_l200_h0"
@@ -34,6 +34,7 @@ def line_baseline(real: Dict[str, Dict[str, float]], motivation: str, width: flo
 
 
 def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     plan = [(r, m, role) for m in CALIBRATION
             for role, runs in (("calibration", CALIBRATION[m]), ("held_out", HELD_OUT[m])) for r in runs]
     real = {r: all_measures(load_run(r)) for r, _, _ in plan}
