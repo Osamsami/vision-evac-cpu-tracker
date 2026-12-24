@@ -1,0 +1,69 @@
+{
+  "inventory_path": "data/processed/netlogo/verified_dec20/recording_inventory_split.csv",
+  "fps": 25,
+  "frames_per_tick": 5,
+  "tick_seconds": 0.2,
+  "calibration_max_ticks": 150,
+  "min_ticks": 50,
+  "flow_gate_m": 0.0,
+  "cv_comparison_gate_m": 1.0,
+  "domain": {
+    "x_min": -6.39,
+    "x_max": 1.0,
+    "y_min": -3.36,
+    "y_max": 2.88
+  },
+  "fixed_seeds": [
+    11,
+    29,
+    47,
+    71,
+    101
+  ],
+  "parameter_candidates": [
+    {
+      "key": "base",
+      "desired_speed_m_s": 1.1,
+      "min_spacing_m": 0.36
+    },
+    {
+      "key": "slow",
+      "desired_speed_m_s": 0.9,
+      "min_spacing_m": 0.36
+    },
+    {
+      "key": "fast",
+      "desired_speed_m_s": 1.3,
+      "min_spacing_m": 0.36
+    },
+    {
+      "key": "tight",
+      "desired_speed_m_s": 1.1,
+      "min_spacing_m": 0.3
+    },
+    {
+      "key": "wide",
+      "desired_speed_m_s": 1.1,
+      "min_spacing_m": 0.42
+    }
+  ],
+  "calibration_objective": "mean across training recordings and seeds of 0.5*queue_MAE/max(1,observed_peak_queue)+0.5*gate_cumulative_MAE/max(1,observed_gate_total)",
+  "baseline": "Q=k*w; k=sum(w*Q)/sum(w^2), training recordings only, gate x=0m, actual aligned duration",
+  "cv_comparison": {
+    "recording": "4D030_w080_l200_h0",
+    "clip": "C05",
+    "start_frame": 300,
+    "end_boundary_frame": 550,
+    "ticks": 50,
+    "width_m": 0.8,
+    "neck_length_m": 2.0,
+    "sources": [
+      "petrack",
+      "video_wholeframe",
+      "green_hat",
+      "fine_tuned_seed123",
+      "tiles3"
+    ]
+  },
+  "status": "prepared; not executed"
+}
