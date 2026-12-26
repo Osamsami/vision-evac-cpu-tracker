@@ -16,9 +16,9 @@ The table uses original-colour sampled frames and one-to-one matching at 0.50 m.
 
 ## CPU tracking and throughput
 
-The detector uses the frozen seed 123, 640-pixel input and four tiles on an Intel Core i5-8250U. Both backends ran inference and tracking and were evaluated separately. These timings start from a lossless ROI cache and include tracking and CSV output. The real-time factor divides source FPS by 25. SD is the sample standard deviation across repeats. [Timings](../data/processed/cv/verified_dec20/laptop_results/laptop_summary.csv) · [Accuracy](../data/processed/cv/verified_dec20/laptop_results/laptop_accuracy_summary.csv) · [Background CPU load per repeat](../data/processed/cv/verified_dec20/laptop_results/laptop_repeat_timings.csv)
+The detector uses the frozen seed 123, 640-pixel input and four tiles on an Intel Core i5-8250U. Both backends ran inference and tracking and were evaluated separately. These timings start from a lossless ROI cache and include tracking and CSV output. The real-time factor divides output FPS by 25. SD is the sample standard deviation across repeats. [Timings](../data/processed/cv/verified_dec20/laptop_results/laptop_summary.csv) · [Accuracy](../data/processed/cv/verified_dec20/laptop_results/laptop_accuracy_summary.csv) · [Background CPU load per repeat](../data/processed/cv/verified_dec20/laptop_results/laptop_repeat_timings.csv)
 
-| Backend | Stride | Repeats | Source FPS, mean ± SD | Real-time factor | IDF1 (%) | MOTA (%) |
+| Backend | Stride | Repeats | Cached output FPS, mean ± SD | Real-time factor | IDF1 (%) | MOTA (%) |
 | --- | --- | --- | --- | --- | --- | --- |
 | ONNX Runtime | 1 | 2 | 2.69 ± 0.32 | 0.108 | 84.66 | 91.35 |
 | ONNX Runtime | 2 | 3 | 5.92 ± 0.17 | 0.237 | 85.03 | 91.99 |
