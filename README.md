@@ -16,7 +16,7 @@ The saved NetLogo replay compares three inputs at the same geometry, movement se
 
 ![Animated preview of the original C01 NetLogo replay](docs/assets/original/netlogo-c01-replay.gif)
 
-Open the local README preview at `docs/README-preview.html` to play the original overhead clip, the YOLOv8 and ByteTrack overlay, and the full NetLogo replay.
+This GIF shows a saved simulation replay. The full video and local HTML preview are outside the public checkout.
 
 ## Where we started
 
@@ -24,7 +24,9 @@ The first question was whether CPU-only YOLOv8 and ByteTrack could produce traje
 
 ## Evaluation fix
 
-The original pixel mapping placed the bottleneck entrance at image row 625 instead of about 1090. This made the early MOTA of 4.78% and IDF1 of 28.94% invalid. We fitted a corrected polynomial projection and rescored the saved detections. The corrected full-frame run had zero approach and corridor recall in C01. Tiling helped, and the colour tracker recovered many of the marked heads. The methods were later evaluated at a shared 0.50 m matching distance, counting frames with no predictions and keeping C01–C05 separate from the W windows. The fine-tuning pipeline fitted its projection using the training recording only. [Mapping fix](https://github.com/Osamsami/vision-evac-cpu-tracker/pull/35) · [Withdrawn results](data/processed/cv/legacy/SUPERSEDED.md) · [Unified baseline](data/processed/cv/verified_dec20/baseline_0p5.csv) · [Training mapping](data/processed/cv/verified_dec20/mapping_fit_summary.csv)
+> **Correction to the [Lab 09 paper](https://github.com/Osamsami/CV-labs/tree/main/Lab09/Abstract-Intro-CFC-Paper).** Withdraw the original spatial comparisons at both input sizes. The historical linear conversion used 272 px/m and image origin (2035, 625). The cubic map crosses x = 0 near row 1090 at column 2035. The separate 4D010-only fit crosses near 1092. [Projection code](cv/mapping.py) · [Historical comparison](legacy/results/audit/small_416_vs_640_comparison.csv) · [Limitations](docs/LIMITATIONS.md)
+
+The original pixel mapping placed the bottleneck entrance at image row 625 instead of about 1090. This made the early MOTA of 4.78% and IDF1 of 28.94% invalid. We fitted a corrected polynomial projection and rescored the saved detections. The corrected full-frame run had zero approach recall across all 250 C01 frames at the 0.50 m gate. Tiling helped, and the colour tracker recovered many of the marked heads. The methods were later evaluated at a shared 0.50 m matching distance, counting frames with no predictions and keeping C01–C05 separate from the W windows. The fine-tuning pipeline fitted its projection using the training recording only. [Mapping fix](https://github.com/Osamsami/vision-evac-cpu-tracker/pull/35) · [Withdrawn results](data/processed/cv/legacy/SUPERSEDED.md) · [Unified baseline](data/processed/cv/verified_dec20/baseline_0p5.csv) · [Training mapping](data/processed/cv/verified_dec20/mapping_fit_summary.csv)
 
 ## Fine-tuning
 
@@ -51,9 +53,9 @@ These plots are the original graphics exported with the saved fine-tuning run. T
 
 We exported the frozen model to ONNX and converted it to OpenVINO for CPU inference. Each backend produced and scored its own tracks. We timed three detection strides, reporting full-pipeline throughput from the cached crop and a separate live-decode test. Detection every third source frame reached the highest throughput in the cache test. Both backends stayed below the 25 FPS video rate. [Export record](data/processed/cv/verified_dec20/part_d_colab_20261219T135214654091Z/deployment/export_status.csv) · [OpenVINO parity](data/processed/cv/verified_dec20/part_d_laptop/parity_20261219T163401400666Z/parity.csv)
 
-The detector uses the frozen seed 123, 640-pixel input and four tiles on an Intel Core i5-8250U. Both backends ran inference and tracking and were evaluated separately. These timings start from a lossless ROI cache and include tracking and CSV output. The real-time factor divides source FPS by 25. SD is the sample standard deviation across repeats. [Timings](data/processed/cv/verified_dec20/laptop_results/laptop_summary.csv) · [Accuracy](data/processed/cv/verified_dec20/laptop_results/laptop_accuracy_summary.csv) · [Background CPU load per repeat](data/processed/cv/verified_dec20/laptop_results/laptop_repeat_timings.csv)
+The detector uses the frozen seed 123, 640-pixel input and four tiles on an Intel Core i5-8250U. Both backends ran inference and tracking and were evaluated separately. These timings start from a lossless ROI cache and include tracking and CSV output. The real-time factor divides output FPS by 25. SD is the sample standard deviation across repeats. [Timings](data/processed/cv/verified_dec20/laptop_results/laptop_summary.csv) · [Accuracy](data/processed/cv/verified_dec20/laptop_results/laptop_accuracy_summary.csv) · [Background CPU load per repeat](data/processed/cv/verified_dec20/laptop_results/laptop_repeat_timings.csv)
 
-| Backend | Stride | Repeats | Source FPS, mean ± SD | Real-time factor | IDF1 (%) | MOTA (%) |
+| Backend | Stride | Repeats | Cached output FPS, mean ± SD | Real-time factor | IDF1 (%) | MOTA (%) |
 | --- | --- | --- | --- | --- | --- | --- |
 | ONNX Runtime | 1 | 2 | 2.69 ± 0.32 | 0.108 | 84.66 | 91.35 |
 | ONNX Runtime | 2 | 3 | 5.92 ± 0.17 | 0.237 | 85.03 | 91.99 |
@@ -61,6 +63,8 @@ The detector uses the frozen seed 123, 640-pixel input and four tiles on an Inte
 | OpenVINO | 1 | 2 | 3.48 ± 0.02 | 0.139 | 84.66 | 91.35 |
 | OpenVINO | 2 | 3 | 6.90 ± 0.33 | 0.276 | 85.03 | 91.99 |
 | OpenVINO | 3 | 3 | 10.29 ± 0.49 | 0.412 | 83.74 | 92.65 |
+
+**Real-time laptop performance has not been established.** The cache omits original video decoding. Each live figure below comes from a single run per backend.
 
 In a separate 300-frame live-decode test, stride 1 ran at 2.87 FPS on ONNX Runtime and 3.37 FPS on OpenVINO. [Live-decode CSV](data/processed/cv/verified_dec20/laptop_results/live_decode_timing.csv)
 
@@ -80,7 +84,7 @@ The later NetLogo study used a recording-level split and chose parameters on tra
 
 ## Final results
 
-Better tracking improved detection and made higher-quality starting positions available to the simulator. It did not fix exit-flow overprediction on its own. Both simulators' respective width-only baselines had lower held-out flow error. The Mesa and NetLogo results have different splits and error units, so their headline errors cannot be compared directly. The CSVs and the full [result tables](docs/RESULTS.md) show the test definitions and measured values.
+Better tracking improved detection and made higher-quality starting positions available to the simulator. In the five test recordings NetLogo underestimated entrance flow each time. The early W01 exit overprediction measures a different event and experiment. Both simulators' respective width-only baselines had lower held-out flow error. The Mesa and NetLogo results have different splits and error units, so their headline errors cannot be compared directly. The CSVs and the full [result tables](docs/RESULTS.md) show the test definitions and measured values.
 
 ~~~mermaid
 flowchart TD
@@ -104,11 +108,7 @@ Evaluate on a new, untouched recording and add manually labelled heads. Compare 
 
 **Bottleneck experiments with varying motivation levels**, Pedestrian Dynamics Data Archive, Forschungszentrum Jülich. [Official data page](https://ped.fz-juelich.de/da/2021bottleneck) · [Dataset DOI](https://doi.org/10.34735/ped.2021.9) · [Experiment guidance](https://doi.org/10.17815/CD.2023.141)
 
-~~~
-DATASET_DRIVE_LINK_HERE
-~~~
-
-The Drive link is pending confirmation of the terms for the downloadable files. Raw data are kept out of this repository. From the official page, download the top-view GoPro Hero 7 #1 videos and the TXT trajectories. Put the three recordings and 24 PeTrack files from the inventory under the following paths.
+Raw data are kept out of this repository. From the official page, download the top-view GoPro Hero 7 #1 videos and the TXT trajectories. Put the three recordings and 24 PeTrack files from the inventory under the following paths.
 
 ~~~
 data/raw/juelich_2021/videos/
@@ -125,6 +125,8 @@ The ABM inventory contains 24 recordings. Seven with special motivation suffixes
 
 ## Setup and reproduce
 
+Check the published numbers offline first with `python verify_results.py` from this directory (standard library only). The check uses F1 counts, individual CPU repeats, one live run per backend, split manifests and per-seed flow records. The 40 validation runs are recorded in completed.json. Their individual rows are absent from this snapshot. The check does not rerun training or simulation.
+
 Use Python 3.12. Mesa dependencies are in [requirements.txt](requirements.txt). NetLogo uses version 7.0.4 and its CSV extension. From the repository root, run:
 
 ~~~powershell
@@ -133,7 +135,7 @@ python -m unittest discover -s cv -p "test_evaluate_unified.py"
 python -m unittest discover -s cv -p "test_label_geometry.py"
 ~~~
 
-The public candidate keeps the [training notebook](cv/notebooks/visionevac_colab.ipynb), the [Mesa code](abm_mesa/), the [NetLogo code](abm_netlogo/verified_dec20/), and the [first notebooks, Gradio dashboard, and audit](legacy/). [Methods and inputs](docs/METHODS.md) describe which runs need local weights and source data. The fine-tuned model weights and real-footage demo stay local while redistribution terms are confirmed.
+This repository includes the [training notebook](cv/notebooks/visionevac_colab.ipynb), the [Mesa code](abm_mesa/), the [NetLogo code](abm_netlogo/verified_dec20/), and the [first notebooks, Gradio dashboard, and audit](legacy/). [Methods and inputs](docs/METHODS.md) describe which runs need local weights and source data. The fine-tuned model weights and real-footage demo stay local while redistribution terms are confirmed.
 
 ## Licences and citation
 
